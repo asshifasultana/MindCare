@@ -1,12 +1,7 @@
-import { app } from "./app.js";
-import { prisma } from "./config/database.js";
+// Learning workspace: write your server entry point here.
+import {app} from "./app.js";
+const port= Number(process.env.PORT || 3000);
 
-const port = Number(process.env.PORT ?? 3000);
-
-await prisma.$connect();
-
-app.listen(port, () => {
-  console.log(
-    `MindCare API running at http://localhost:${port}`
-  );
+app.listen(port, function(){
+    console.log("Server is running on port " + port);
 });
