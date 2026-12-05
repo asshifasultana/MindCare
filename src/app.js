@@ -155,9 +155,22 @@ app.get("/api/admin", authenticate, function (req, res) {
 
   res.json({
     message: "Welcome, admin!",
+    user: req.user,
   });
 });
 
+app.get("/api/shared", authenticate, function(req,res){
+    if(req.user.role!=="ADMIN" && req.user.role!=="CLIENT"){
+        return res.status(403).json({
+            message:"Access denied",
+        });
+
+    }
+    res.json({
+            message: "Welcome!",
+            user: req.user,
+        });
+});
 
 app.use(function (req, res) {
   res.status(404).json({
