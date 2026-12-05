@@ -1,4 +1,3 @@
-// Learning workspace: write your server entry point here.
 import {app} from "./app.js";
 const port= Number(process.env.PORT || 3000);
 
