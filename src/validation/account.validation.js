@@ -1,57 +1,86 @@
-export function validateRegistration(req, res, next) {
-  const body = req.body || {};
-  const name = body.name;
-  const email = body.email;
-  const password = body.password;
+import { z } from "zod";
 
-  if (
-    typeof name !== "string" ||
-    typeof email !== "string" ||
-    typeof password !== "string"
-  ) {
-    return res.status(400).json({
-      message: "name, email, password must be string",
-    });
-  }
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email()
+  .max(254);
 
-  const clearName = name.trim();
-  const clearEmail = email.trim().toLowerCase();
+const passwordSchema = z
+  .string()
+  .min(8)
+  .refine(
+    (password) => Buffer.byteLength(password, "utf8") <= 72,
+    {
+      message: "Password must not exceed 72 bytes.",
+    }
+  );
 
-  if (
-    clearName.length === 0 ||
-    clearName.length > 100 ||
-    !clearEmail.includes("@") ||
-    clearEmail.length > 254 ||
-    password.length < 8 ||
-    Buffer.byteLength(password, "utf8") > 72
-  ) {
-    return res.status(400).json({
-      message: "Check your name, email, and password length.",
-    });
-  }
+function validate(schema) {
+  return function (req, res, next) {
+    const result = schema.safeParse(req.body);
 
-  if (body.role !== undefined) {
-    return res.status(400).json({
-      message: "you cannot choose role",
-    });
-  }
+    if (!result.success) {
+      return res.status(400).json({
+        message: result.error.issues[0].message,
+      });
+    }
 
-  req.body = { name: clearName, email: clearEmail, password: password };
-  next();
+    req.body = result.data;
+
+    next();
+  };
 }
 
-export function validateLogin(req, res, next) {
-  const body = req.body || {};
-  const email = body.email;
-  const password = body.password;
+export const validateRegistration = validate(
+  z.object({
+    name: z.string().trim().min(1).max(100),
+    email: emailSchema,
+    password: passwordSchema,
+  }).strict()
+);
 
-  if (typeof email !== "string" || typeof password !== "string") {
-    return res.status(400).json({
-      message: "Email & pass must be string",
-    });
-  }
+export const validateLogin = validate(
+  z.object({
+    email: emailSchema,
+    password: passwordSchema,
+  }).strict()
+);
 
-  const clearEmail = email.trim().toLowerCase();
-  req.body = { email: clearEmail, password: password };
-  next();
-}
+export const validateEmailVerification = validate(
+  z.object({
+    email: emailSchema,
+
+    otp: z.string().regex(
+      /^[0-9]{6}$/,
+      "Enter a six-digit OTP."
+    ),
+  }).strict()
+);
+
+export const validateResendOtp = validate(
+  z.object({
+    email: emailSchema,
+  }).strict()
+);
+
+export const validateForgotPassword = validate(
+  z.object({
+    email: emailSchema,
+  }).strict()
+);
+
+export const validateResetPassword = validate(
+  z.object({
+    email: emailSchema,
+    otp: z.string().regex(/^[0-9]{6}$/, "Enter a six-digit OTP."),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+    .strict()
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: "Passwords do not match.",
+      path: ["confirmPassword"],
+    })
+);

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Create and manage your MindCare account.">
-  <title>MindCare — Your account</title>
+  <meta name="description" content="A little space for yourself. Create your MindCare account or sign in securely.">
+  <title>MindCare — A little space for yourself</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
@@ -12,73 +12,105 @@
   <div class="shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="MindCare home">
-        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="12" fill="currentColor"/>
-          <path d="M18 26V16M18 21C10 21 9 14 10 10c6 0 9 4 8 11ZM18 18c0-6 4-9 9-9 0 6-3 10-9 10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <span class="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 26V14m0 7C7 21 6 12 7 7c7 0 11 5 9 14Zm0-4c0-7 4-11 11-11 0 7-4 11-11 11Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         MindCare<span class="brand-dot">.</span>
       </a>
-      <span class="header-note">A little space for yourself</span>
+      <span class="header-note"><span class="status-dot"></span>A little space for yourself</span>
     </header>
 
-    <main id="main-content">
-      <section class="intro">
-        <span class="eyebrow">YOUR MINDCARE ACCOUNT</span>
-        <h1>A small step.<br><span>A fresh beginning.</span></h1>
-        <p>Create an account, settle in, and keep your information up to date.</p>
+    <main id="main-content" class="auth-layout">
+      <section class="welcome" aria-labelledby="welcome-title">
+        <span class="eyebrow">START WITH A LITTLE CARE</span>
+        <h1 id="welcome-title">A small step.<br><em>A fresh beginning.</em></h1>
+        <p class="welcome-copy">A place to pause, reconnect, and make room for yourself. Your next chapter can start right here.</p>
+        <div class="garden" aria-hidden="true">
+          <span class="garden-sun"></span>
+          <svg viewBox="0 0 380 230" fill="none"><path d="M187 218c10-49 10-91 1-144m5 82c-37-3-63-30-69-65 42-2 68 22 69 65Zm-2-39c30 0 57-23 65-60-38-1-66 24-65 60Zm0 72c35 1 64-22 75-57-41-5-70 21-75 57Z" fill="#c6d6b8"/><path d="M188 219c10-50 9-94 0-145m5 82-51-47m49 8 48-42m-47 114 56-38" stroke="#49664d" stroke-width="2" stroke-linecap="round"/><path d="M100 221c1-29-4-51-17-72m11 43c-23 0-39-15-43-36 26-2 42 13 43 36Zm2 13c21-3 34-18 36-39-24 2-37 16-36 39Z" fill="#dae3cb"/><path d="M97 221c0-27-5-49-14-69" stroke="#769275" stroke-width="1.5" stroke-linecap="round"/><path d="M54 222h271" stroke="#aebfa4" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="garden-caption">Good things grow at their own pace.</span>
+        </div>
+        <div class="welcome-footnote"><span class="small-leaf">✳</span><p>A moment for you.<br><strong>Whenever you're ready.</strong></p></div>
       </section>
 
-      <p id="message" class="message" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <div class="access-column">
+        <p id="message" class="message" role="status" aria-live="polite" aria-atomic="true" hidden></p>
 
-      <section id="auth-section" class="auth-grid" aria-label="Account access">
-        <article class="card register-card">
-          <span class="section-label">NEW HERE?</span>
-          <h2>Make yourself at home</h2>
-          <p class="card-description">Start with a few details. We'll take it from there.</p>
-          <form id="register-form">
+        <section id="auth-section" class="card auth-card" aria-labelledby="auth-title">
+          <nav id="auth-tabs" class="auth-tabs" aria-label="Account access">
+            <button type="button" data-view="login" class="active" aria-current="page">Sign in</button>
+            <button type="button" data-view="register">Create account</button>
+          </nav>
+          <span id="step-label" class="section-label">GOOD TO SEE YOU</span>
+          <h2 id="auth-title" tabindex="-1">Welcome back.</h2>
+          <p id="auth-description" class="card-description">Sign in to your own little corner of MindCare.</p>
+
+          <div id="google-section">
+            <button id="google-button" type="button" class="google-button" disabled>
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.89-1.74 2.98-4.3 2.98-7.36Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.05.96-3.38.96-2.6 0-4.81-1.76-5.6-4.13H3.05v2.59A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.91a6 6 0 0 1 0-3.82V7.5H3.05a10 10 0 0 0 0 9l3.35-2.59Z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.83 1.51l2.87-2.87A9.61 9.61 0 0 0 12 2a10 10 0 0 0-8.95 5.5l3.35 2.59A5.98 5.98 0 0 1 12 5.96Z"/></svg>
+              Continue with Google
+            </button>
+            <p id="google-note" class="field-hint google-note" hidden>Google sign-in is unavailable right now. You can continue with email.</p>
+            <div class="divider"><span>or use your email</span></div>
+          </div>
+
+          <form id="login-form" data-panel="login">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" maxlength="254" required>
+            <div class="label-row"><label for="login-password">Password</label><button class="text-button" type="button" data-view="forgot">Forgot password?</button></div>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" minlength="8" required>
+            <button type="submit" class="primary-button">Sign in <span aria-hidden="true">↗</span></button>
+            <p class="form-note">Waiting for a verification code? <button class="text-button" type="button" data-view="verify">Verify email</button></p>
+          </form>
+
+          <form id="register-form" data-panel="register" hidden>
             <label for="register-name">Full name</label>
-            <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="100" required>
+            <input id="register-name" name="name" autocomplete="name" placeholder="What should we call you?" maxlength="100" required>
             <label for="register-email">Email address</label>
             <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
             <label for="register-password">Password</label>
-            <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Choose a password" minlength="8" aria-describedby="password-hint" required>
-            <p id="password-hint" class="field-hint">Use at least 8 characters.</p>
-            <label for="register-role">I'm joining as a</label>
-            <select id="register-role" name="role">
-              <option value="CLIENT">Client</option>
-              <option value="COUNSELOR">Counselor</option>
-            </select>
-            <button type="submit">Create account</button>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" aria-describedby="password-hint" required>
+            <p id="password-hint" class="field-hint">Use at least 8 characters. We'll email you a verification code.</p>
+            <button type="submit" class="primary-button">Create account <span aria-hidden="true">↗</span></button>
           </form>
-        </article>
 
-        <article class="card login-card">
-          <span class="section-label">GOOD TO SEE YOU</span>
-          <h2>Welcome back</h2>
-          <p class="card-description">Sign in to your own little corner of MindCare.</p>
-          <form id="login-form">
-            <label for="login-email">Email address</label>
-            <input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" maxlength="254" required>
-            <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-            <button type="submit">Sign in</button>
+          <form id="verify-form" data-panel="verify" hidden>
+            <label for="verify-email">Email address</label>
+            <input id="verify-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="verify-otp">Verification code</label>
+            <input id="verify-otp" class="otp-input" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" aria-describedby="verify-hint" required>
+            <p id="verify-hint" class="field-hint">Enter the six-digit code from your email. It expires in 5 minutes.</p>
+            <button type="submit" class="primary-button">Verify email <span aria-hidden="true">↗</span></button>
+            <button id="resend-verification" type="button" class="button-secondary">Resend code</button>
+            <button type="button" class="text-button back-button" data-view="login">← Back to sign in</button>
           </form>
-          <div class="gentle-note">
-            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path d="M32 53V23M32 38C14 38 11 23 13 13c14 0 22 10 19 25ZM32 29c0-13 8-20 20-20 0 14-7 22-20 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <p>Good things grow<br>one day at a time.</p>
-          </div>
-        </article>
-      </section>
 
-      <section id="account-section" class="account-grid" aria-label="Manage your account" hidden>
-        <article class="card profile-card">
-          <div class="card-header">
-            <span class="section-label">YOUR PERSONAL SPACE</span>
-            <button id="logout-button" class="button-secondary" type="button">Sign out</button>
-          </div>
-          <div id="profile-avatar" class="avatar" aria-hidden="true">M</div>
+          <form id="forgot-form" data-panel="forgot" hidden>
+            <label for="forgot-email">Email address</label>
+            <input id="forgot-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <button type="submit" class="primary-button">Send reset code <span aria-hidden="true">↗</span></button>
+            <button type="button" class="text-button" data-view="reset">I already have a reset code</button>
+            <button type="button" class="text-button back-button" data-view="login">← Back to sign in</button>
+          </form>
+
+          <form id="reset-form" data-panel="reset" hidden>
+            <label for="reset-email">Email address</label>
+            <input id="reset-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="reset-otp">Reset code</label>
+            <input id="reset-otp" class="otp-input" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxlength="6" required>
+            <label for="reset-password">New password</label>
+            <input id="reset-password" name="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+            <label for="reset-confirm">Confirm new password</label>
+            <input id="reset-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it once more" minlength="8" required>
+            <button type="submit" class="primary-button">Reset password <span aria-hidden="true">↗</span></button>
+            <button id="resend-reset" type="button" class="button-secondary">Resend reset code</button>
+            <button type="button" class="text-button back-button" data-view="login">← Back to sign in</button>
+          </form>
+          <p class="card-footnote">A little care goes a long way.</p>
+        </section>
+
+        <section id="account-section" class="card profile-card" aria-labelledby="profile-name" hidden>
+          <div class="card-header"><span class="section-label">YOUR PERSONAL SPACE</span><button id="logout-button" class="button-secondary compact" type="button">Sign out</button></div>
+          <div id="profile-avatar" class="avatar" aria-hidden="true"></div>
+          <span class="verified-badge">✓ Email verified</span>
           <h2 id="profile-name" tabindex="-1"></h2>
           <p class="card-description">It's good to have you here.</p>
           <dl class="profile-details">
@@ -86,44 +118,17 @@
             <div><dt>Account type</dt><dd id="profile-role"></dd></div>
             <div><dt>Member since</dt><dd id="profile-created"></dd></div>
           </dl>
-        </article>
-
-        <div>
-          <article class="card">
-            <span class="section-label">KEEP THINGS CURRENT</span>
-            <h2>Edit your details</h2>
-            <p class="card-description">A name change or a fresh password? You're in the right place.</p>
-            <form id="update-form">
-              <label for="update-name">Full name</label>
-              <input id="update-name" name="name" type="text" autocomplete="name" maxlength="100" required>
-              <label for="update-password">New password <span class="optional">(optional)</span></label>
-              <input id="update-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" aria-describedby="update-password-hint">
-              <p id="update-password-hint" class="field-hint">Leave empty to keep your current password.</p>
-              <button type="submit">Save changes</button>
-            </form>
-          </article>
-          <article class="card danger-zone">
-            <h2>Close your account</h2>
-            <p class="card-description">This permanently deletes your account and its information.</p>
-            <button id="delete-button" class="button-danger-outline" type="button">Delete account</button>
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <footer><span>MindCare · A little care goes a long way.</span><span>Account management demo</span></footer>
-  </div>
-
-  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
-    <form method="dialog">
-      <span class="section-label">BEFORE YOU GO</span>
-      <h2 id="delete-title">Delete your account?</h2>
-      <p id="delete-description">Your account will be permanently removed. This action cannot be undone.</p>
-      <div class="dialog-actions">
-        <button class="button-secondary" value="cancel" autofocus>Keep my account</button>
-        <button class="button-danger" value="delete">Yes, delete account</button>
+          <div class="security-section">
+            <h3>Ways to sign in</h3>
+            <p id="signin-methods" class="card-description"></p>
+            <button id="connect-google" class="button-secondary" type="button" hidden>Connect Google</button>
+            <button id="account-reset" class="text-button" type="button">Reset password</button>
+          </div>
+        </section>
+        <p class="access-note">Your pace. Your space. One step at a time.</p>
       </div>
-    </form>
-  </dialog>
+    </main>
+    <footer><span>MindCare · A little care goes a long way.</span><span>Made for a fresh beginning.</span></footer>
+  </div>
 </body>
 </html>

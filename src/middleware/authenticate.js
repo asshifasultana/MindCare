@@ -39,6 +39,21 @@ export function authenticate(req, res, next) {
     });
   }
 
+  if (
+    !Number.isInteger(payload.tokenVersion) ||
+    payload.tokenVersion !== user.tokenVersion
+  ) {
+    return res.status(401).json({
+      message: "Session expired. Sign in again.",
+    });
+  }
+
+  if (!user.emailVerified) {
+    return res.status(403).json({
+      message: "Verify your email before accessing this route.",
+    });
+  }
+
   req.user = publicUser(user);
   next();
 }

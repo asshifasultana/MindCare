@@ -1,346 +1,825 @@
 {
   "info": {
-    "name": "MindCare - Array JWT Learning Lab",
-    "description": "Use after typing the array-based backend walkthrough. Run all requests in order. Accounts exist only in memory and disappear on every server restart. Public registration always creates CLIENT users. The admin route demonstrates a CLIENT receiving 403.",
+    "name": "MindCare - OTP, JWT and Password Recovery",
+    "description": "Direct localhost requests; no environment required. Send manually in order. Replace 123456 with the actual emailed OTP, and replace Bearer Token placeholders with login JWTs. Registration and password-reset codes are separate. The Forgot response does not confirm email delivery. Data persists in data/users.json.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3000"
-    },
-    {
-      "key": "password",
-      "value": "Learning123!"
-    }
-  ],
   "item": [
     {
-      "name": "1. Register client",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/register",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+      "name": "1. Registration and authentication",
+      "item": [
+        {
+          "name": "Register client",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/register",
+            "description": "Creates a pending account and sends a registration OTP. Existing emails return 409.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"password\": \"Learning123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.set('clientEmail', 'client-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');",
-              "pm.collectionVariables.unset('clientToken');"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
-              "pm.test('CLIENT role and no password hash', () => { const user = pm.response.json().user; pm.expect(user.role).to.equal('CLIENT'); pm.expect(user).not.to.have.property('passwordHash'); });"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Login client and save JWT",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/login",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set('clientToken', pm.response.json().token);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "3. Authenticated account - 200",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/me",
-        "header": [],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{clientToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login before verification - forbidden",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"password\": \"Learning123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify email - replace OTP",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/verify-email",
+            "description": "Replace 123456 with the registration code received in the inbox.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend registration OTP",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/resend-otp",
+            "description": "Optional: for a pending account after the 60-second cooldown. A verified or unknown account receives the generic response without email.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login client - copy token",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"password\": \"Learning123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My profile - client",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/me",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_CLIENT_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login demo admin - copy token",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"Admin123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
       ]
     },
     {
-      "name": "4. CLIENT endpoint - 200",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/client/me",
-        "header": [],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "2. Authorization",
+      "item": [
+        {
+          "name": "Client-only endpoint - client allowed",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/client/me",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_CLIENT_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{clientToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client-only endpoint - admin forbidden",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/client/me",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_ADMIN_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin endpoint - client forbidden",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/admin",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_CLIENT_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin endpoint - admin allowed",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/admin",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_ADMIN_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shared endpoint - client allowed",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/shared",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_CLIENT_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shared endpoint - admin allowed",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/shared",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_ADMIN_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Protected endpoint - missing token",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/me",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Protected endpoint - invalid token",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/me",
+            "description": "",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
             }
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
       ]
     },
     {
-      "name": "5. ADMIN endpoint as CLIENT - 403",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/admin",
-        "header": [],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "3. Forgot and reset password",
+      "item": [
+        {
+          "name": "Forgot password - request reset email",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/forgot-password",
+            "description": "Only verified accounts receive email. Wait for the reset email. Repeated requests inside the cooldown still return the generic 200.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{clientToken}}",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password - replace reset OTP",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/reset-password",
+            "description": "Replace 123456 with the code from the password-reset email. Do not use the registration code.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"Learning456!\",\n  \"confirmPassword\": \"Learning456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Old login JWT - revoked",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/me",
+            "description": "Use the CLIENT JWT copied before resetting the password.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "PASTE_CLIENT_JWT_HERE",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Old password - rejected",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"password\": \"Learning123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New password - login and copy fresh JWT",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/login",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"password\": \"Learning456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset OTP reuse - rejected",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/reset-password",
+            "description": "Use the same code that already completed a reset.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"Learning456!\",\n  \"confirmPassword\": \"Learning456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown email - generic forgot response",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/forgot-password",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password mismatch",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/api/auth/reset-password",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bsse1632@iit.du.ac.bd\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"Learning456!\",\n  \"confirmPassword\": \"Different123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
       ]
     },
     {
-      "name": "6. CLIENT endpoint without JWT - 401",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/client/me",
-        "header": [],
-        "auth": {
-          "type": "noauth"
-        }
-      },
-      "event": [
+      "name": "4. Google sign-in",
+      "description": "Complete Google consent in your browser at http://localhost:3000/. Configure the Google web-client credentials first. The callback result uses an HttpOnly browser cookie and is consumed once by the UI. Existing password accounts connect Google from their signed-in profile.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. CLIENT endpoint with invalid JWT - 401",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/client/me",
-        "header": [],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "invalid-token",
-              "type": "string"
+          "name": "Google availability",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/auth/google/config",
+            "auth": {
+              "type": "noauth"
             }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
-            ]
           }
-        }
-      ]
-    },
-    {
-      "name": "8. Duplicate email - 409",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/register",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "9. Wrong password - 401",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/login",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"WrongPassword123!\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "10. Reject role input - 400",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/auth/register",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Demo Client\",\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"ADMIN\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
-            ]
+          "name": "Start Google sign-in - open this URL in a browser",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/api/auth/google",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Open this URL in a browser to complete Google consent. Returns 503 until credentials are configured, otherwise redirects to Google. The website handles the callback and result exchange."
           }
         }
       ]
